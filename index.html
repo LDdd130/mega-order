@@ -6,45 +6,90 @@
   <title>☕ 메가커피 단체주문</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --yellow: #FFE700;
+      --black: #111;
+      --gray-50: #fafafa;
+      --gray-100: #f4f4f4;
+      --gray-200: #e8e8e8;
+      --gray-300: #ddd;
+      --gray-400: #ccc;
+      --gray-500: #aaa;
+      --gray-600: #888;
+      --gray-700: #555;
+      --gray-800: #333;
+      --red: #ff5555;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --shadow-sm: 0 1px 4px rgba(0,0,0,0.06);
+      --shadow-md: 0 2px 12px rgba(0,0,0,0.10);
+    }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Malgun Gothic', sans-serif;
-      background: #f4f4f4;
-      color: #1a1a1a;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+      background: var(--gray-100);
+      color: var(--black);
       min-height: 100vh;
-      padding-bottom: 40px;
     }
 
     /* ── Header ── */
     .header {
-      background: #FFE700;
-      padding: 14px 20px 12px;
+      background: var(--yellow);
+      padding: 14px 20px;
       text-align: center;
       position: sticky;
       top: 0;
       z-index: 200;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+      box-shadow: var(--shadow-md);
     }
-    .header h1 { font-size: 21px; font-weight: 900; color: #000; letter-spacing: -0.5px; }
-    .header p  { font-size: 12px; color: #555; margin-top: 2px; }
+    .header h1 { font-size: clamp(17px, 4vw, 22px); font-weight: 900; color: var(--black); letter-spacing: -0.5px; }
+    .header p  { font-size: clamp(10px, 2.5vw, 12px); color: var(--gray-700); margin-top: 3px; }
 
-    /* ── Container ── */
-    .container { max-width: 480px; margin: 0 auto; padding: 14px 14px 0; }
+    /* ── Layout ── */
+    .layout {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .layout {
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+      }
+      .col-full { grid-column: 1 / -1; }
+    }
+
+    @media (min-width: 1024px) {
+      .layout {
+        grid-template-columns: 1fr 420px;
+        padding: 20px 24px;
+        gap: 16px;
+      }
+      .col-full { grid-column: 1 / -1; }
+      .col-left  { grid-column: 1; }
+      .col-right { grid-column: 2; grid-row: 1 / 10; }
+    }
 
     /* ── Card Section ── */
     .section {
       background: #fff;
-      border-radius: 18px;
+      border-radius: var(--radius-xl);
       padding: 18px 16px;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      box-shadow: var(--shadow-sm);
     }
 
     .section-label {
       font-size: 11px;
       font-weight: 700;
-      color: #aaa;
+      color: var(--gray-500);
       letter-spacing: 0.8px;
       text-transform: uppercase;
       margin-bottom: 12px;
@@ -53,21 +98,44 @@
     /* ── Name Input ── */
     .name-input {
       width: 100%;
-      padding: 14px 16px;
-      border: 2px solid #e8e8e8;
-      border-radius: 12px;
+      padding: 13px 16px;
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-md);
       font-size: 16px;
       outline: none;
       transition: border-color 0.2s;
       font-family: inherit;
+      color: var(--black);
     }
-    .name-input:focus { border-color: #FFE700; }
+    .name-input:focus { border-color: var(--yellow); }
+
+    /* ── Category Tab ── */
+    .cat-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .cat-tab {
+      padding: 5px 14px;
+      border-radius: 99px;
+      border: 1.5px solid var(--gray-300);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--gray-700);
+      transition: all 0.15s;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .cat-tab.active { background: var(--black); border-color: var(--black); color: var(--yellow); }
 
     /* ── Category Label ── */
     .cat-label {
       display: inline-block;
-      background: #FFE700;
-      color: #000;
+      background: var(--yellow);
+      color: var(--black);
       font-size: 11px;
       font-weight: 800;
       padding: 2px 10px;
@@ -83,68 +151,108 @@
       gap: 7px;
     }
 
+    @media (min-width: 480px) and (max-width: 767px) {
+      .menu-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    @media (min-width: 768px) and (max-width: 1023px) {
+      .menu-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    @media (min-width: 1024px) {
+      .menu-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
     .menu-card {
       border: 2px solid #ebebeb;
-      border-radius: 12px;
-      padding: 10px 5px;
+      border-radius: var(--radius-md);
+      padding: 10px 4px;
       text-align: center;
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s, transform 0.1s;
-      background: #fafafa;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s, box-shadow 0.15s;
+      background: var(--gray-50);
       user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
-    .menu-card:active { transform: scale(0.93); }
+    .menu-card:active { transform: scale(0.92); }
+    .menu-card:hover  { border-color: var(--gray-400); background: #fff; }
     .menu-card.selected {
-      border-color: #FFE700;
+      border-color: var(--yellow);
       background: #FFFDE7;
-      box-shadow: 0 0 0 1px #FFE700;
+      box-shadow: 0 0 0 1px var(--yellow);
     }
-    .menu-card .emoji { font-size: 22px; display: block; margin-bottom: 4px; }
+    .menu-card .emoji { font-size: 20px; display: block; margin-bottom: 4px; }
     .menu-card .mname {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 600;
-      color: #333;
+      color: var(--gray-800);
       line-height: 1.3;
       word-break: keep-all;
     }
-    .menu-card.selected .mname { color: #000; font-weight: 800; }
+    .menu-card.selected .mname { color: var(--black); font-weight: 800; }
 
     /* ── Option Chips ── */
+    .chips-wrap { margin-bottom: 10px; }
     .chips {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 10px;
     }
     .chip {
       padding: 5px 13px;
-      border: 1.5px solid #ddd;
+      border: 1.5px solid var(--gray-300);
       border-radius: 99px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       background: #fff;
-      color: #444;
+      color: var(--gray-700);
       transition: all 0.15s;
       font-family: inherit;
       -webkit-tap-highlight-color: transparent;
     }
-    .chip.active { background: #000; border-color: #000; color: #FFE700; }
+    .chip.active { background: var(--black); border-color: var(--black); color: var(--yellow); }
+
+    .no-menu-hint {
+      font-size: 13px;
+      color: var(--gray-500);
+      padding: 12px 0 4px;
+      text-align: center;
+    }
+
+    /* ── Selected Options Summary ── */
+    .opts-summary {
+      margin-top: 10px;
+      min-height: 32px;
+      background: #FFFDE7;
+      border: 1.5px solid #FFE700;
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--gray-800);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .opts-summary .summary-label { font-weight: 700; color: var(--gray-600); flex-shrink: 0; }
+    .opts-summary .summary-val   { font-weight: 800; color: var(--black); word-break: keep-all; }
+    .opts-summary.empty .summary-val { color: var(--gray-400); font-weight: 400; }
 
     .options-textarea {
       width: 100%;
       padding: 11px 14px;
-      border: 2px solid #e8e8e8;
-      border-radius: 12px;
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-md);
       font-size: 14px;
       font-family: inherit;
       resize: none;
       outline: none;
       transition: border-color 0.2s;
-      color: #333;
+      color: var(--gray-800);
+      margin-top: 10px;
     }
-    .options-textarea:focus { border-color: #FFE700; }
+    .options-textarea:focus { border-color: var(--yellow); }
 
     /* ── Edit Banner ── */
     .edit-banner {
@@ -152,19 +260,19 @@
       align-items: center;
       justify-content: space-between;
       background: #FFF9C4;
-      border: 1.5px solid #FFE700;
+      border: 1.5px solid var(--yellow);
       border-radius: 10px;
       padding: 9px 14px;
       margin-bottom: 10px;
       font-size: 13px;
       font-weight: 700;
-      color: #333;
+      color: var(--gray-800);
     }
     .cancel-edit {
       background: none;
       border: none;
       font-size: 12px;
-      color: #888;
+      color: var(--gray-600);
       font-weight: 600;
       cursor: pointer;
       font-family: inherit;
@@ -173,11 +281,11 @@
     /* ── Submit Button ── */
     .submit-btn {
       width: 100%;
-      padding: 16px;
-      background: #000;
-      color: #FFE700;
+      padding: 15px;
+      background: var(--black);
+      color: var(--yellow);
       border: none;
-      border-radius: 14px;
+      border-radius: var(--radius-lg);
       font-size: 17px;
       font-weight: 900;
       cursor: pointer;
@@ -185,8 +293,8 @@
       letter-spacing: -0.3px;
       font-family: inherit;
     }
-    .submit-btn:active { transform: scale(0.97); background: #222; }
-    .submit-btn:disabled { background: #ccc; color: #fff; cursor: not-allowed; transform: none; }
+    .submit-btn:active { transform: scale(0.97); background: #333; }
+    .submit-btn:disabled { background: var(--gray-400); color: #fff; cursor: not-allowed; transform: none; }
 
     /* ── Orders List ── */
     .orders-header {
@@ -196,8 +304,8 @@
       margin-bottom: 14px;
     }
     .badge {
-      background: #000;
-      color: #FFE700;
+      background: var(--black);
+      color: var(--yellow);
       font-size: 12px;
       font-weight: 700;
       padding: 3px 10px;
@@ -217,39 +325,39 @@
       width: 36px;
       height: 36px;
       border-radius: 50%;
-      background: #FFE700;
+      background: var(--yellow);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 15px;
       font-weight: 800;
-      color: #000;
+      color: var(--black);
       flex-shrink: 0;
     }
     .order-body { flex: 1; min-width: 0; }
     .order-who {
       font-size: 12px;
       font-weight: 600;
-      color: #888;
+      color: var(--gray-600);
       display: flex;
       align-items: center;
       gap: 4px;
     }
     .mine-badge {
-      background: #FFE700;
-      color: #000;
+      background: var(--yellow);
+      color: var(--black);
       font-size: 9px;
       font-weight: 800;
       padding: 1px 5px;
       border-radius: 99px;
     }
-    .order-menu-text { font-size: 16px; font-weight: 800; color: #111; margin: 2px 0; }
-    .order-opts { font-size: 12px; color: #aaa; }
+    .order-menu-text { font-size: 15px; font-weight: 800; color: #111; margin: 2px 0; }
+    .order-opts { font-size: 12px; color: var(--gray-500); }
 
     .order-actions { display: flex; gap: 5px; flex-shrink: 0; }
     .btn-sm {
       padding: 5px 10px;
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -257,10 +365,10 @@
       transition: all 0.12s;
       font-family: inherit;
     }
-    .btn-edit { border-color: #ccc; background: #fff; color: #444; }
-    .btn-del  { border-color: #ff5555; background: #fff; color: #ff5555; }
+    .btn-edit { border-color: var(--gray-400); background: #fff; color: var(--gray-700); }
+    .btn-del  { border-color: var(--red);  background: #fff; color: var(--red); }
 
-    .empty { text-align: center; padding: 28px 0; color: #ccc; font-size: 14px; }
+    .empty { text-align: center; padding: 28px 0; color: var(--gray-400); font-size: 14px; }
 
     /* ── Toast ── */
     .toast {
@@ -268,8 +376,8 @@
       bottom: 24px;
       left: 50%;
       transform: translateX(-50%) translateY(80px);
-      background: #111;
-      color: #FFE700;
+      background: var(--black);
+      color: var(--yellow);
       padding: 11px 22px;
       border-radius: 99px;
       font-size: 14px;
@@ -280,63 +388,78 @@
       transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ── Sticky order panel on desktop ── */
+    @media (min-width: 1024px) {
+      .sticky-panel { position: sticky; top: 80px; }
+    }
   </style>
 </head>
 <body>
 
 <div class="header">
-  <h1>☕ 메가커피 단체주문</h1>
+  <h1>☕ 메가커피 파주세계로금란교회점</h1>
   <p>메뉴를 고르고 주문을 제출해주세요</p>
 </div>
 
-<div class="container">
+<div class="layout">
 
-  <!-- 1. 이름 -->
-  <div class="section">
-    <div class="section-label">내 이름</div>
-    <input id="nameInput" class="name-input" type="text"
-      placeholder="이름을 입력하세요" maxlength="10" autocomplete="off">
-  </div>
+  <!-- ── 왼쪽: 이름 + 메뉴 + 옵션 + 제출 ── -->
+  <div class="col-left" style="display:flex;flex-direction:column;gap:12px;">
 
-  <!-- 2. 메뉴 -->
-  <div class="section">
-    <div class="section-label">메뉴 선택</div>
-    <div id="menuGrid" class="menu-grid"></div>
-  </div>
-
-  <!-- 3. 옵션 -->
-  <div class="section">
-    <div class="section-label">옵션 (선택)</div>
-    <div class="chips" id="chipRow">
-      <button class="chip" data-val="HOT" onclick="toggleChip(this)">HOT</button>
-      <button class="chip" data-val="ICED" onclick="toggleChip(this)">ICED</button>
-      <button class="chip" data-val="얼음 적게" onclick="toggleChip(this)">얼음 적게</button>
-      <button class="chip" data-val="얼음 많이" onclick="toggleChip(this)">얼음 많이</button>
-      <button class="chip" data-val="샷 추가" onclick="toggleChip(this)">샷 추가</button>
-      <button class="chip" data-val="시럽 추가" onclick="toggleChip(this)">시럽 추가</button>
-      <button class="chip" data-val="시럽 빼기" onclick="toggleChip(this)">시럽 빼기</button>
-      <button class="chip" data-val="두유" onclick="toggleChip(this)">두유</button>
+    <!-- 1. 이름 -->
+    <div class="section">
+      <div class="section-label">내 이름</div>
+      <input id="nameInput" class="name-input" type="text"
+        placeholder="이름을 입력하세요" maxlength="10" autocomplete="off">
     </div>
-    <textarea id="optionsInput" class="options-textarea" rows="2"
-      placeholder="추가 요청사항 (예: 라지 사이즈, 달지 않게…)"></textarea>
+
+    <!-- 2. 메뉴 -->
+    <div class="section">
+      <div class="section-label">메뉴 선택</div>
+      <div class="cat-tabs" id="catTabs"></div>
+      <div id="menuGrid" class="menu-grid"></div>
+    </div>
+
+    <!-- 3. 옵션 -->
+    <div class="section">
+      <div class="section-label">옵션 (선택)</div>
+      <div class="chips-wrap">
+        <div class="chips" id="chipRow">
+          <span class="no-menu-hint">메뉴를 먼저 선택해 주세요</span>
+        </div>
+      </div>
+
+      <!-- 실시간 선택 옵션 요약 -->
+      <div class="opts-summary empty" id="optsSummary">
+        <span class="summary-label">현재 선택:</span>
+        <span class="summary-val" id="optsSummaryVal">없음</span>
+      </div>
+
+      <textarea id="optionsInput" class="options-textarea" rows="2"
+        placeholder="추가 요청사항 (예: 라지 사이즈, 달지 않게…)"></textarea>
+    </div>
+
+    <!-- 4. 제출 -->
+    <div class="section" style="padding:16px;">
+      <div class="edit-banner" id="editBanner">
+        <span>✏️ 주문 수정 중</span>
+        <button class="cancel-edit" onclick="cancelEdit()">취소</button>
+      </div>
+      <button id="submitBtn" class="submit-btn" onclick="submitOrder()">주문하기</button>
+    </div>
+
   </div>
 
-  <!-- 4. 제출 -->
-  <div class="section" style="padding: 16px;">
-    <div class="edit-banner" id="editBanner">
-      <span>✏️ 주문 수정 중</span>
-      <button class="cancel-edit" onclick="cancelEdit()">취소</button>
+  <!-- ── 오른쪽: 주문 현황 ── -->
+  <div class="col-right">
+    <div class="section sticky-panel">
+      <div class="orders-header">
+        <div class="section-label" style="margin-bottom:0">전체 주문 현황</div>
+        <span class="badge" id="orderCount">0명</span>
+      </div>
+      <div id="ordersList"><div class="empty">아직 주문이 없습니다 ☕</div></div>
     </div>
-    <button id="submitBtn" class="submit-btn" onclick="submitOrder()">주문하기</button>
-  </div>
-
-  <!-- 5. 주문 현황 -->
-  <div class="section">
-    <div class="orders-header">
-      <div class="section-label" style="margin-bottom:0">전체 주문 현황</div>
-      <span class="badge" id="orderCount">0명</span>
-    </div>
-    <div id="ordersList"><div class="empty">아직 주문이 없습니다 ☕</div></div>
   </div>
 
 </div>
@@ -351,38 +474,99 @@
     'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVqdHZ2enFyYXZnZGt3b3phamptIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkzNTY5NzQsImV4cCI6MjA5NDkzMjk3NH0.Zsw1_N_u2JaLyH_nTE6n6QWk09yOEWfIZ5pwMSxnmik'
   );
 
-  /* ── Menu Data ── */
+  /* ── Menu Data (80+종, 카테고리별 옵션 포함) ── */
   const MENUS = [
-    { name: '아메리카노',        emoji: '☕', cat: '커피' },
-    { name: '카페라떼',          emoji: '☕', cat: '커피' },
-    { name: '바닐라라떼',        emoji: '☕', cat: '커피' },
-    { name: '카라멜마키아또',    emoji: '☕', cat: '커피' },
-    { name: '카푸치노',          emoji: '☕', cat: '커피' },
-    { name: '메가커피아메리카노',emoji: '⚡', cat: '커피' },
-    { name: '디카페인아메리카노',emoji: '☕', cat: '커피' },
-    { name: '헤이즐넛아메리카노',emoji: '🌰', cat: '커피' },
-    { name: '메가샷에스프레소',  emoji: '⚡', cat: '커피' },
-    { name: '콜드브루',          emoji: '🧊', cat: '커피' },
-    { name: '콜드브루라떼',      emoji: '🧊', cat: '커피' },
-    { name: '돌체라떼',          emoji: '☕', cat: '커피' },
-    { name: '연유라떼',          emoji: '🍯', cat: '커피' },
-    { name: '딸기라떼',          emoji: '🍓', cat: '라떼' },
-    { name: '초코라떼',          emoji: '🍫', cat: '라떼' },
-    { name: '흑임자라떼',        emoji: '⚫', cat: '라떼' },
-    { name: '녹차라떼',          emoji: '🍵', cat: '라떼' },
-    { name: '유자에이드',        emoji: '🍋', cat: '에이드' },
-    { name: '자몽에이드',        emoji: '🍊', cat: '에이드' },
-    { name: '청포도에이드',      emoji: '🍇', cat: '에이드' },
-    { name: '레몬에이드',        emoji: '🍋', cat: '에이드' },
-    { name: '복숭아아이스티',    emoji: '🍑', cat: '티' },
-    { name: '아이스티',          emoji: '🧊', cat: '티' },
-    { name: '핫초코',            emoji: '🍫', cat: '티' },
-    { name: '밀크티',            emoji: '🧋', cat: '티' },
-    { name: '캐모마일티',        emoji: '🌸', cat: '티' },
-    { name: '페퍼민트티',        emoji: '🌿', cat: '티' },
-    { name: '메가초코프라페',    emoji: '🧋', cat: '프라페' },
-    { name: '쿠키앤크림프라페',  emoji: '🍪', cat: '프라페' },
-    { name: '메가초코',          emoji: '🍫', cat: '프라페' },
+    /* ═══ 커피 ═══ */
+    { name: '아메리카노',           emoji: '☕', cat: '커피',   options: ['HOT', 'ICED', '샷 추가', '연하게', '진하게', '디카페인'] },
+    { name: '카페라떼',             emoji: '☕', cat: '커피',   options: ['HOT', 'ICED', '샷 추가', '연하게', '진하게', '두유', '오트밀크', '디카페인'] },
+    { name: '바닐라라떼',           emoji: '☕', cat: '커피',   options: ['HOT', 'ICED', '샷 추가', '시럽 추가', '시럽 빼기', '두유', '오트밀크', '디카페인'] },
+    { name: '카라멜마키아또',       emoji: '☕', cat: '커피',   options: ['HOT', 'ICED', '샷 추가', '시럽 추가', '시럽 빼기', '두유', '오트밀크', '디카페인'] },
+    { name: '카푸치노',             emoji: '☕', cat: '커피',   options: ['HOT', 'ICED', '샷 추가', '두유', '오트밀크', '디카페인'] },
+    { name: '메가커피아메리카노',   emoji: '⚡', cat: '커피',   options: ['HOT', 'ICED', '연하게', '진하게'] },
+    { name: '디카페인아메리카노',   emoji: '☕', cat: '커피',   options: ['HOT', 'ICED', '연하게', '진하게'] },
+    { name: '헤이즐넛아메리카노',   emoji: '🌰', cat: '커피',   options: ['HOT', 'ICED', '샷 추가', '시럽 추가', '시럽 빼기'] },
+    { name: '메가샷에스프레소',     emoji: '⚡', cat: '커피',   options: ['HOT', 'ICED', '연하게', '진하게'] },
+    { name: '콜드브루',             emoji: '🧊', cat: '커피',   options: ['ICED', '샷 추가', '연하게', '진하게', '얼음 적게', '얼음 많이'] },
+    { name: '콜드브루라떼',         emoji: '🧊', cat: '커피',   options: ['ICED', '샷 추가', '연하게', '두유', '오트밀크', '얼음 적게', '얼음 많이'] },
+    { name: '돌체라떼',             emoji: '☕', cat: '커피',   options: ['HOT', 'ICED', '샷 추가', '시럽 추가', '시럽 빼기', '두유', '오트밀크', '디카페인'] },
+    { name: '연유라떼',             emoji: '🍯', cat: '커피',   options: ['HOT', 'ICED', '샷 추가', '연유 추가', '연유 빼기', '두유', '오트밀크'] },
+    { name: '흑당라떼',             emoji: '🍫', cat: '커피',   options: ['HOT', 'ICED', '샷 추가', '시럽 추가', '시럽 빼기', '두유', '오트밀크'] },
+    { name: '수제바닐라라떼',       emoji: '🌿', cat: '커피',   options: ['HOT', 'ICED', '샷 추가', '시럽 추가', '시럽 빼기', '두유', '오트밀크', '디카페인'] },
+    { name: '시나몬라떼',           emoji: '🌰', cat: '커피',   options: ['HOT', 'ICED', '샷 추가', '시럽 추가', '시럽 빼기', '두유', '디카페인'] },
+    { name: '아이리쉬라떼',         emoji: '☕', cat: '커피',   options: ['HOT', 'ICED', '샷 추가', '두유'] },
+    { name: '플랫화이트',           emoji: '☕', cat: '커피',   options: ['HOT', 'ICED', '샷 추가', '두유', '오트밀크', '디카페인'] },
+
+    /* ═══ 논커피 라떼 ═══ */
+    { name: '딸기라떼',             emoji: '🍓', cat: '라떼',   options: ['HOT', 'ICED', '시럽 추가', '시럽 빼기', '두유', '오트밀크', '얼음 적게', '얼음 많이'] },
+    { name: '초코라떼',             emoji: '🍫', cat: '라떼',   options: ['HOT', 'ICED', '시럽 추가', '시럽 빼기', '두유', '오트밀크'] },
+    { name: '흑임자라떼',           emoji: '⚫', cat: '라떼',   options: ['HOT', 'ICED', '시럽 추가', '시럽 빼기', '두유', '오트밀크'] },
+    { name: '녹차라떼',             emoji: '🍵', cat: '라떼',   options: ['HOT', 'ICED', '시럽 추가', '시럽 빼기', '두유', '오트밀크', '얼음 적게', '얼음 많이'] },
+    { name: '고구마라떼',           emoji: '🍠', cat: '라떼',   options: ['HOT', 'ICED', '시럽 추가', '시럽 빼기', '두유', '오트밀크'] },
+    { name: '복숭아라떼',           emoji: '🍑', cat: '라떼',   options: ['HOT', 'ICED', '시럽 추가', '시럽 빼기', '두유', '오트밀크', '얼음 적게', '얼음 많이'] },
+    { name: '흑당밀크티',           emoji: '🧋', cat: '라떼',   options: ['ICED', '시럽 추가', '시럽 빼기', '두유', '얼음 적게', '얼음 많이', '펄 추가'] },
+    { name: '쑥라떼',               emoji: '🌿', cat: '라떼',   options: ['HOT', 'ICED', '시럽 추가', '시럽 빼기', '두유', '오트밀크'] },
+    { name: '팥라떼',               emoji: '🫘', cat: '라떼',   options: ['HOT', 'ICED', '두유', '오트밀크'] },
+    { name: '얼그레이라떼',         emoji: '☕', cat: '라떼',   options: ['HOT', 'ICED', '시럽 추가', '시럽 빼기', '두유', '오트밀크'] },
+    { name: '호박라떼',             emoji: '🎃', cat: '라떼',   options: ['HOT', 'ICED', '시럽 추가', '시럽 빼기', '두유', '오트밀크'] },
+    { name: '메론라떼',             emoji: '🍈', cat: '라떼',   options: ['ICED', '시럽 추가', '시럽 빼기', '두유', '얼음 적게', '얼음 많이'] },
+
+    /* ═══ 에이드 ═══ */
+    { name: '유자에이드',           emoji: '🍋', cat: '에이드', options: ['ICED', '시럽 추가', '시럽 빼기', '탄산 추가', '얼음 적게', '얼음 많이'] },
+    { name: '자몽에이드',           emoji: '🍊', cat: '에이드', options: ['ICED', '시럽 추가', '시럽 빼기', '탄산 추가', '얼음 적게', '얼음 많이'] },
+    { name: '청포도에이드',         emoji: '🍇', cat: '에이드', options: ['ICED', '시럽 추가', '시럽 빼기', '탄산 추가', '얼음 적게', '얼음 많이'] },
+    { name: '레몬에이드',           emoji: '🍋', cat: '에이드', options: ['ICED', '시럽 추가', '시럽 빼기', '탄산 추가', '얼음 적게', '얼음 많이'] },
+    { name: '복숭아에이드',         emoji: '🍑', cat: '에이드', options: ['ICED', '시럽 추가', '시럽 빼기', '탄산 추가', '얼음 적게', '얼음 많이'] },
+    { name: '딸기에이드',           emoji: '🍓', cat: '에이드', options: ['ICED', '시럽 추가', '시럽 빼기', '탄산 추가', '얼음 적게', '얼음 많이'] },
+    { name: '패션후르츠에이드',     emoji: '🌺', cat: '에이드', options: ['ICED', '시럽 추가', '시럽 빼기', '탄산 추가', '얼음 적게', '얼음 많이'] },
+    { name: '수박에이드',           emoji: '🍉', cat: '에이드', options: ['ICED', '시럽 추가', '시럽 빼기', '탄산 추가', '얼음 적게', '얼음 많이'] },
+    { name: '망고에이드',           emoji: '🥭', cat: '에이드', options: ['ICED', '시럽 추가', '시럽 빼기', '탄산 추가', '얼음 적게', '얼음 많이'] },
+    { name: '사과에이드',           emoji: '🍏', cat: '에이드', options: ['ICED', '시럽 추가', '시럽 빼기', '탄산 추가', '얼음 적게', '얼음 많이'] },
+    { name: '블루레몬에이드',       emoji: '🫐', cat: '에이드', options: ['ICED', '시럽 추가', '시럽 빼기', '탄산 추가', '얼음 적게', '얼음 많이'] },
+
+    /* ═══ 티 ═══ */
+    { name: '복숭아아이스티',       emoji: '🍑', cat: '티',     options: ['HOT', 'ICED', '시럽 추가', '시럽 빼기', '얼음 적게', '얼음 많이'] },
+    { name: '아이스티',             emoji: '🧊', cat: '티',     options: ['HOT', 'ICED', '시럽 추가', '시럽 빼기', '얼음 적게', '얼음 많이'] },
+    { name: '핫초코',               emoji: '🍫', cat: '티',     options: ['HOT', 'ICED', '시럽 추가', '시럽 빼기', '두유'] },
+    { name: '밀크티',               emoji: '🧋', cat: '티',     options: ['HOT', 'ICED', '시럽 추가', '시럽 빼기', '두유', '얼음 적게', '얼음 많이'] },
+    { name: '캐모마일티',           emoji: '🌸', cat: '티',     options: ['HOT', 'ICED', '시럽 추가'] },
+    { name: '페퍼민트티',           emoji: '🌿', cat: '티',     options: ['HOT', 'ICED', '시럽 추가'] },
+    { name: '얼그레이티',           emoji: '☕', cat: '티',     options: ['HOT', 'ICED', '시럽 추가', '두유'] },
+    { name: '자스민그린티',         emoji: '🌿', cat: '티',     options: ['HOT', 'ICED', '시럽 추가'] },
+    { name: '루이보스티',           emoji: '🌺', cat: '티',     options: ['HOT', 'ICED', '시럽 추가'] },
+    { name: '생강차',               emoji: '🫚', cat: '티',     options: ['HOT', '시럽 추가', '시럽 빼기'] },
+    { name: '유자차',               emoji: '🍋', cat: '티',     options: ['HOT', 'ICED', '시럽 추가', '시럽 빼기'] },
+    { name: '레몬생강차',           emoji: '🍋', cat: '티',     options: ['HOT', 'ICED', '시럽 추가', '시럽 빼기'] },
+
+    /* ═══ 스무디 ═══ */
+    { name: '딸기스무디',           emoji: '🍓', cat: '스무디', options: ['ICED', '시럽 추가', '시럽 빼기', '펄 추가', '두유', '얼음 적게', '얼음 많이'] },
+    { name: '망고스무디',           emoji: '🥭', cat: '스무디', options: ['ICED', '시럽 추가', '시럽 빼기', '펄 추가', '두유', '얼음 적게', '얼음 많이'] },
+    { name: '청포도스무디',         emoji: '🍇', cat: '스무디', options: ['ICED', '시럽 추가', '시럽 빼기', '펄 추가', '얼음 적게', '얼음 많이'] },
+    { name: '복숭아스무디',         emoji: '🍑', cat: '스무디', options: ['ICED', '시럽 추가', '시럽 빼기', '펄 추가', '두유', '얼음 적게', '얼음 많이'] },
+    { name: '수박스무디',           emoji: '🍉', cat: '스무디', options: ['ICED', '시럽 추가', '시럽 빼기', '펄 추가', '얼음 적게', '얼음 많이'] },
+    { name: '키위스무디',           emoji: '🥝', cat: '스무디', options: ['ICED', '시럽 추가', '시럽 빼기', '펄 추가', '두유', '얼음 적게', '얼음 많이'] },
+    { name: '블루베리스무디',       emoji: '🫐', cat: '스무디', options: ['ICED', '시럽 추가', '시럽 빼기', '펄 추가', '두유', '얼음 적게', '얼음 많이'] },
+    { name: '녹차스무디',           emoji: '🍵', cat: '스무디', options: ['ICED', '시럽 추가', '시럽 빼기', '펄 추가', '두유', '얼음 적게', '얼음 많이'] },
+    { name: '초코스무디',           emoji: '🍫', cat: '스무디', options: ['ICED', '시럽 추가', '시럽 빼기', '펄 추가', '두유', '얼음 적게', '얼음 많이'] },
+
+    /* ═══ 프라페 ═══ */
+    { name: '메가초코프라페',       emoji: '🧋', cat: '프라페', options: ['ICED', '시럽 추가', '시럽 빼기', '크림 추가', '크림 빼기', '얼음 적게'] },
+    { name: '쿠키앤크림프라페',     emoji: '🍪', cat: '프라페', options: ['ICED', '시럽 추가', '시럽 빼기', '크림 추가', '크림 빼기', '얼음 적게'] },
+    { name: '메가초코',             emoji: '🍫', cat: '프라페', options: ['ICED', '시럽 추가', '시럽 빼기', '크림 추가', '크림 빼기', '얼음 적게'] },
+    { name: '카라멜프라페',         emoji: '🍮', cat: '프라페', options: ['ICED', '시럽 추가', '시럽 빼기', '크림 추가', '크림 빼기', '얼음 적게'] },
+    { name: '녹차프라페',           emoji: '🍵', cat: '프라페', options: ['ICED', '시럽 추가', '시럽 빼기', '크림 추가', '크림 빼기', '얼음 적게'] },
+    { name: '딸기프라페',           emoji: '🍓', cat: '프라페', options: ['ICED', '시럽 추가', '시럽 빼기', '크림 추가', '크림 빼기', '얼음 적게'] },
+    { name: '바닐라프라페',         emoji: '🍦', cat: '프라페', options: ['ICED', '시럽 추가', '시럽 빼기', '크림 추가', '크림 빼기', '얼음 적게'] },
+    { name: '티라미수프라페',       emoji: '🍰', cat: '프라페', options: ['ICED', '시럽 추가', '시럽 빼기', '크림 추가', '크림 빼기', '얼음 적게'] },
+    { name: '망고프라페',           emoji: '🥭', cat: '프라페', options: ['ICED', '시럽 추가', '시럽 빼기', '크림 추가', '크림 빼기', '얼음 적게'] },
+    { name: '블루베리프라페',       emoji: '🫐', cat: '프라페', options: ['ICED', '시럽 추가', '시럽 빼기', '크림 추가', '크림 빼기', '얼음 적게'] },
+
+    /* ═══ 쉐이크 ═══ */
+    { name: '딸기쉐이크',           emoji: '🍓', cat: '쉐이크', options: ['크림 추가', '크림 빼기', '시럽 추가', '얼음 적게'] },
+    { name: '바나나쉐이크',         emoji: '🍌', cat: '쉐이크', options: ['크림 추가', '크림 빼기', '시럽 추가', '얼음 적게'] },
+    { name: '초코쉐이크',           emoji: '🍫', cat: '쉐이크', options: ['크림 추가', '크림 빼기', '시럽 추가', '얼음 적게'] },
+    { name: '망고쉐이크',           emoji: '🥭', cat: '쉐이크', options: ['크림 추가', '크림 빼기', '시럽 추가', '얼음 적게'] },
+    { name: '바닐라쉐이크',         emoji: '🍦', cat: '쉐이크', options: ['크림 추가', '크림 빼기', '시럽 추가', '얼음 적게'] },
+    { name: '커피쉐이크',           emoji: '☕', cat: '쉐이크', options: ['크림 추가', '크림 빼기', '샷 추가', '시럽 추가', '얼음 적게'] },
   ];
 
   /* ── State ── */
@@ -390,29 +574,65 @@
   let editingId     = null;
   let activeChips   = [];
   let ordersMap     = {};
+  let currentCat    = null;
   let myOrderIds    = JSON.parse(localStorage.getItem('megaMyOrders') || '[]');
+
+  const CATS = [...new Set(MENUS.map(m => m.cat))];
+
+  /* ── Build Category Tabs ── */
+  function renderCatTabs() {
+    const wrap = document.getElementById('catTabs');
+    wrap.innerHTML = CATS.map(cat =>
+      `<button class="cat-tab${currentCat === cat ? ' active' : ''}"
+         onclick="switchCat('${cat}')">${cat}</button>`
+    ).join('');
+  }
+
+  function switchCat(cat) {
+    currentCat = cat;
+    renderCatTabs();
+    renderMenuGrid();
+  }
 
   /* ── Build Menu Grid ── */
   function renderMenuGrid() {
     const grid = document.getElementById('menuGrid');
-    const cats = [...new Set(MENUS.map(m => m.cat))];
-    let html = '';
-    cats.forEach(cat => {
-      html += `<div style="grid-column:1/-1"><span class="cat-label">${cat}</span></div>`;
-      MENUS.filter(m => m.cat === cat).forEach(m => {
-        html += `<div class="menu-card" data-name="${m.name}" onclick="selectMenu('${m.name}',this)">
-          <span class="emoji">${m.emoji}</span>
-          <span class="mname">${m.name}</span>
-        </div>`;
-      });
-    });
-    grid.innerHTML = html;
+    const filtered = currentCat ? MENUS.filter(m => m.cat === currentCat) : MENUS;
+    grid.innerHTML = filtered.map(m =>
+      `<div class="menu-card${selectedMenu === m.name ? ' selected' : ''}"
+           data-name="${m.name}" onclick="selectMenu('${m.name}',this)">
+         <span class="emoji">${m.emoji}</span>
+         <span class="mname">${m.name}</span>
+       </div>`
+    ).join('');
   }
 
   function selectMenu(name, el) {
     document.querySelectorAll('.menu-card.selected').forEach(c => c.classList.remove('selected'));
     selectedMenu = name;
     el.classList.add('selected');
+    activeChips = [];
+    renderChips();
+    updateSummary();
+  }
+
+  /* ── Chips: render dynamically for selected menu ── */
+  function renderChips() {
+    const row = document.getElementById('chipRow');
+    if (!selectedMenu) {
+      row.innerHTML = '<span class="no-menu-hint">메뉴를 먼저 선택해 주세요</span>';
+      return;
+    }
+    const menuObj = MENUS.find(m => m.name === selectedMenu);
+    const opts = menuObj ? menuObj.options : [];
+    if (opts.length === 0) {
+      row.innerHTML = '<span class="no-menu-hint">이 메뉴는 선택 옵션이 없습니다</span>';
+      return;
+    }
+    row.innerHTML = opts.map(opt =>
+      `<button class="chip${activeChips.includes(opt) ? ' active' : ''}"
+         data-val="${opt}" onclick="toggleChip(this)">${opt}</button>`
+    ).join('');
   }
 
   function toggleChip(el) {
@@ -423,6 +643,22 @@
     } else {
       el.classList.add('active');
       activeChips.push(val);
+    }
+    updateSummary();
+  }
+
+  /* ── Real-time summary ── */
+  function updateSummary() {
+    const el  = document.getElementById('optsSummary');
+    const val = document.getElementById('optsSummaryVal');
+    const extraStr = document.getElementById('optionsInput').value.trim();
+    const combined = [...activeChips, ...(extraStr ? [extraStr] : [])];
+    if (combined.length === 0) {
+      el.classList.add('empty');
+      val.textContent = '없음';
+    } else {
+      el.classList.remove('empty');
+      val.textContent = combined.join(', ');
     }
   }
 
@@ -471,10 +707,11 @@
     editingId    = null;
     activeChips  = [];
     document.querySelectorAll('.menu-card.selected').forEach(c => c.classList.remove('selected'));
-    document.querySelectorAll('.chip.active').forEach(c => c.classList.remove('active'));
     document.getElementById('optionsInput').value = '';
     document.getElementById('editBanner').style.display = 'none';
     document.getElementById('submitBtn').textContent = '주문하기';
+    renderChips();
+    updateSummary();
   }
 
   function cancelEdit() { resetForm(); }
@@ -487,15 +724,19 @@
     editingId = id;
     document.getElementById('nameInput').value = order.name;
 
-    // select menu card
-    document.querySelectorAll('.menu-card.selected').forEach(c => c.classList.remove('selected'));
-    const card = document.querySelector(`.menu-card[data-name="${order.menu}"]`);
-    if (card) { card.classList.add('selected'); selectedMenu = order.menu; }
+    selectedMenu = order.menu;
+    const menuObj = MENUS.find(m => m.name === order.menu);
+    if (menuObj && menuObj.cat !== currentCat) {
+      currentCat = menuObj.cat;
+      renderCatTabs();
+    }
+    renderMenuGrid();
+    document.querySelector(`.menu-card[data-name="${order.menu}"]`)?.classList.add('selected');
 
-    // reset chips, put full options in textarea
     activeChips = [];
-    document.querySelectorAll('.chip.active').forEach(c => c.classList.remove('active'));
     document.getElementById('optionsInput').value = order.options || '';
+    renderChips();
+    updateSummary();
 
     document.getElementById('editBanner').style.display = 'flex';
     document.getElementById('submitBtn').textContent = '수정 완료';
@@ -519,7 +760,6 @@
 
   /* ── Render Orders ── */
   function renderOrders(list) {
-    // Clean up stale IDs (e.g., after admin reset)
     const existingIds = list.map(o => o.id);
     myOrderIds = myOrderIds.filter(id => existingIds.includes(id));
     localStorage.setItem('megaMyOrders', JSON.stringify(myOrderIds));
@@ -571,13 +811,20 @@
     setTimeout(() => t.classList.remove('show'), 2400);
   }
 
+  /* ── Textarea live update for summary ── */
+  document.getElementById('optionsInput').addEventListener('input', updateSummary);
+
   /* ── Realtime ── */
   db.channel('orders-student')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, fetchOrders)
     .subscribe();
 
   /* ── Init ── */
+  currentCat = CATS[0];
+  renderCatTabs();
   renderMenuGrid();
+  renderChips();
+  updateSummary();
   fetchOrders();
 </script>
 </body>
